@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image preview not working over Remote SSH, WSL or Dev Containers: fix</title>
+<meta name="description" content="Hover image preview or gutter icons blank in Remote - SSH, WSL, Dev Containers or Codespaces with Image preview 0.32.2 (issues #174, #189). Why, and the maintained fork that sends small images with the preview.">
+<link rel="canonical" href="https://arvtekearn.github.io/image-preview-maintained/remote-ssh-wsl/">
+<meta property="og:type" content="article"><meta property="og:title" content="Image preview not working over Remote SSH, WSL or Dev Containers: fix">
+<meta property="og:description" content="Hover image preview or gutter icons blank in Remote - SSH, WSL, Dev Containers or Codespaces with Image preview 0.32.2 (issues #174, #189). Why, and the maintained fork that sends small images with the preview."><meta property="og:url" content="https://arvtekearn.github.io/image-preview-maintained/remote-ssh-wsl/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#1e5aa8;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#6ea8ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap;display:inline-block}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+blockquote{margin:0;padding:4px 14px;border-left:4px solid var(--bd);color:var(--mut)}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Image preview not working over Remote SSH, WSL or Dev Containers: fix", "description": "Hover image preview or gutter icons blank in Remote - SSH, WSL, Dev Containers or Codespaces with Image preview 0.32.2 (issues #174, #189). Why, and the maintained fork that sends small images with the preview.", "url": "https://arvtekearn.github.io/image-preview-maintained/remote-ssh-wsl/", "dateModified": "2026-12-14"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/image-preview-maintained/">Image Preview (Maintained)</a><nav><a href="https://arvtekearn.github.io/image-preview-maintained/">Home</a><a href="https://arvtekearn.github.io/image-preview-maintained/server-js-high-cpu/">server.js 100% CPU</a><a href="https://arvtekearn.github.io/image-preview-maintained/remote-ssh-wsl/">SSH / WSL / remote</a><a href="https://arvtekearn.github.io/image-preview-maintained/hover-not-showing/">Hover not showing</a><a href="https://arvtekearn.github.io/image-preview-maintained/spaces-plus-in-path/">Spaces and +</a><a href="https://arvtekearn.github.io/image-preview-maintained/cursor-vscodium-open-vsx/">Cursor / VSCodium</a><a href="https://arvtekearn.github.io/image-preview-maintained/faq/">FAQ</a></nav></header>
+<main>
+
+<h1>Image previews in remote windows</h1>
+<p class="lead">&ldquo;Hover image preview doesn't work when working remotely&rdquo; (<a href="https://github.com/kisstkondoros/gutter-preview/issues/174">#174</a>), &ldquo;Latest
+version 1.136.0 SSH fails&rdquo; (<a href="https://github.com/kisstkondoros/gutter-preview/issues/189">#189</a>). Gutter icons blank or broken, hover shows nothing or a broken image,
+in Remote - SSH, WSL, Dev Containers or Codespaces.</p>
+<h2>Why</h2>
+<p>In a remote window the extension runs on the remote machine, but the editor that draws the gutter icon and the
+hover runs on yours. Image preview 0.32.2 copies each image to a temp folder on the remote side and hands the editor a
+path to it; whether the editor can read that path depends on VS Code's remote resource handling, which has changed
+between releases.</p>
+<h2>What the maintained version does</h2>
+<ul>
+<li>Images up to 512 KB are sent with the preview itself (as data URIs): nothing to fetch from the remote side, no
+temp copies. Icons, screenshots and most web assets are under that size.</li>
+<li>Larger images use the file URI, as before.</li>
+<li>An edited image gets a fresh preview (size and modification time are checked).</li>
+</ul>
+<p><small>Tested: the end-to-end test runs VS Code's server build in a browser, where the extension host is remote,
+as in SSH: gutter icon and hover render.</small></p>
+
+<h2>Install</h2>
+<ul>
+<li><strong>VS Code</strong>: <a href="https://marketplace.visualstudio.com/items?itemName=arvtekearn.image-preview-maintained">Visual Studio Marketplace</a>, or Quick Open (<code>Ctrl+P</code> / <code>Cmd+P</code>) and paste <code>ext install arvtekearn.image-preview-maintained</code>.</li>
+<li><strong>Cursor, VSCodium, Windsurf, Gitpod, Eclipse Theia</strong>: <a href="https://open-vsx.org/extension/arvtekearn/image-preview-maintained">Open VSX</a>
+(search &ldquo;Image Preview (Maintained)&rdquo; in the Extensions view), or <code>codium --install-extension arvtekearn.image-preview-maintained</code>.</li>
+</ul>
+<p>Then disable the original <strong>Image preview</strong> (<code>kisstkondoros.vscode-gutter-preview</code>): with both enabled, every image shows two gutter icons and two hovers.
+The fork offers to show it to you once. Your existing configuration keeps working.</p>
+
+
+<p class="help"><strong>Something not working?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/image-preview-maintained/issues/new">GitHub</a> with a code sample and your settings: it gets read and answered.</p>
+</main>
+<footer>MIT. Fork of Image preview &copy; Tam&aacute;s Kiss. Not affiliated with Microsoft or the original authors. Updated 2026-12-14.
+<a href="https://github.com/ArvtekEarn/image-preview-maintained">Source</a> &middot; <a href="https://marketplace.visualstudio.com/items?itemName=arvtekearn.image-preview-maintained">Marketplace</a> &middot; <a href="https://open-vsx.org/extension/arvtekearn/image-preview-maintained">Open VSX</a>
+&middot; Other maintained forks: <a href="https://arvtekearn.github.io/doxygen-comments-maintained/">Doxygen Comment Generator (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/autodocstring-maintained/">autoDocstring (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/import-cost-maintained/">Import Cost (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/bash-debug-maintained/">Bash Debug (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/codemetrics-maintained/">CodeMetrics (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/auto-rename-tag-maintained/">Auto Rename Tag (Maintained)</a></footer>
+</body></html>

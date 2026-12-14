@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image preview server.js at 100% CPU / battery drain in VS Code: cause and fix</title>
+<meta name="description" content="The Image preview extension (kisstkondoros.vscode-gutter-preview) leaves dist/server.js spinning at 100% CPU, even after VS Code closes (issues #178, #188, #190). Why, how to find it, and a fork with no server process.">
+<link rel="canonical" href="https://arvtekearn.github.io/image-preview-maintained/server-js-high-cpu/">
+<meta property="og:type" content="article"><meta property="og:title" content="Image preview server.js at 100% CPU / battery drain in VS Code: cause and fix">
+<meta property="og:description" content="The Image preview extension (kisstkondoros.vscode-gutter-preview) leaves dist/server.js spinning at 100% CPU, even after VS Code closes (issues #178, #188, #190). Why, how to find it, and a fork with no server process."><meta property="og:url" content="https://arvtekearn.github.io/image-preview-maintained/server-js-high-cpu/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#1e5aa8;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#6ea8ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap;display:inline-block}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+blockquote{margin:0;padding:4px 14px;border-left:4px solid var(--bd);color:var(--mut)}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Image preview server.js at 100% CPU / battery drain in VS Code: cause and fix", "description": "The Image preview extension (kisstkondoros.vscode-gutter-preview) leaves dist/server.js spinning at 100% CPU, even after VS Code closes (issues #178, #188, #190). Why, how to find it, and a fork with no server process.", "url": "https://arvtekearn.github.io/image-preview-maintained/server-js-high-cpu/", "dateModified": "2026-12-14"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/image-preview-maintained/">Image Preview (Maintained)</a><nav><a href="https://arvtekearn.github.io/image-preview-maintained/">Home</a><a href="https://arvtekearn.github.io/image-preview-maintained/server-js-high-cpu/">server.js 100% CPU</a><a href="https://arvtekearn.github.io/image-preview-maintained/remote-ssh-wsl/">SSH / WSL / remote</a><a href="https://arvtekearn.github.io/image-preview-maintained/hover-not-showing/">Hover not showing</a><a href="https://arvtekearn.github.io/image-preview-maintained/spaces-plus-in-path/">Spaces and +</a><a href="https://arvtekearn.github.io/image-preview-maintained/cursor-vscodium-open-vsx/">Cursor / VSCodium</a><a href="https://arvtekearn.github.io/image-preview-maintained/faq/">FAQ</a></nav></header>
+<main>
+
+<h1>Image preview's <code>server.js</code> at 100 % CPU</h1>
+<p class="lead">In Activity Monitor, <code>top</code> or the Task Manager you find a <code>Code Helper (Plugin)</code>
+or <code>node</code> process at about 100 % of one core, with a command line ending in
+<code>kisstkondoros.vscode-gutter-preview-0.32.2-universal/dist/server.js --node-ipc --clientProcessId=&hellip;</code>.
+Fans on, battery going down.</p>
+<h2>What the reports say</h2>
+<ul>
+<li><a href="https://github.com/kisstkondoros/gutter-preview/issues/188">#188</a> (macOS, Apple Silicon): the process draws about 5.3 W continuously while the editor is idle,
+&ldquo;17x more energy than the entire editor UI&rdquo;.</li>
+<li><a href="https://github.com/kisstkondoros/gutter-preview/issues/190">#190</a> (Linux): after the editor's extension host crashes, the server is orphaned and keeps one core busy
+for hours: &ldquo;I am also constantly terminating these orphaned processes daily from this plugin across multiple
+servers&rdquo;. A further report from VSCodium on Arch was added in December 2026.</li>
+<li><a href="https://github.com/kisstkondoros/gutter-preview/issues/178">#178</a> (macOS): extra processes left behind. Older reports of the same kind go back years.</li>
+</ul>
+<p>The last release, 0.32.2, is from November 2024; none of these has an answer.</p>
+<h2>Find and stop it now</h2>
+<pre><code># macOS / Linux
+ps aux | grep gutter-preview | grep server.js
+pkill -f 'vscode-gutter-preview.*server.js'</code></pre>
+<pre><code># Windows PowerShell
+Get-CimInstance Win32_Process | Where-Object CommandLine -like '*gutter-preview*server.js*' |
+  ForEach-Object { Stop-Process -Id $_.ProcessId }</code></pre>
+<p>It comes back the next time the extension starts.</p>
+<h2>The fix here: no server</h2>
+<p>Image Preview (Maintained) finds image paths inside the extension host, the process VS Code already runs for all
+extensions. There is no <code>server.js</code>, so nothing can be orphaned and nothing restarts. It also redraws less:
+one decoration per distinct image, and no rescan when the visible lines did not change (window zoom, scrolling back).</p>
+<p><small>Tested end to end in VS Code 1.150: with the maintained version no <code>server.js</code> process exists;
+with the original 0.32.2 it does.</small></p>
+
+<h2>Install</h2>
+<ul>
+<li><strong>VS Code</strong>: <a href="https://marketplace.visualstudio.com/items?itemName=arvtekearn.image-preview-maintained">Visual Studio Marketplace</a>, or Quick Open (<code>Ctrl+P</code> / <code>Cmd+P</code>) and paste <code>ext install arvtekearn.image-preview-maintained</code>.</li>
+<li><strong>Cursor, VSCodium, Windsurf, Gitpod, Eclipse Theia</strong>: <a href="https://open-vsx.org/extension/arvtekearn/image-preview-maintained">Open VSX</a>
+(search &ldquo;Image Preview (Maintained)&rdquo; in the Extensions view), or <code>codium --install-extension arvtekearn.image-preview-maintained</code>.</li>
+</ul>
+<p>Then disable the original <strong>Image preview</strong> (<code>kisstkondoros.vscode-gutter-preview</code>): with both enabled, every image shows two gutter icons and two hovers.
+The fork offers to show it to you once. Your existing configuration keeps working.</p>
+
+
+<p class="help"><strong>Something not working?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/image-preview-maintained/issues/new">GitHub</a> with a code sample and your settings: it gets read and answered.</p>
+</main>
+<footer>MIT. Fork of Image preview &copy; Tam&aacute;s Kiss. Not affiliated with Microsoft or the original authors. Updated 2026-12-14.
+<a href="https://github.com/ArvtekEarn/image-preview-maintained">Source</a> &middot; <a href="https://marketplace.visualstudio.com/items?itemName=arvtekearn.image-preview-maintained">Marketplace</a> &middot; <a href="https://open-vsx.org/extension/arvtekearn/image-preview-maintained">Open VSX</a>
+&middot; Other maintained forks: <a href="https://arvtekearn.github.io/doxygen-comments-maintained/">Doxygen Comment Generator (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/autodocstring-maintained/">autoDocstring (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/import-cost-maintained/">Import Cost (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/bash-debug-maintained/">Bash Debug (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/codemetrics-maintained/">CodeMetrics (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/auto-rename-tag-maintained/">Auto Rename Tag (Maintained)</a></footer>
+</body></html>
