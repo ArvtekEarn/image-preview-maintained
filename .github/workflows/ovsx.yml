@@ -1,0 +1,39 @@
+name: Publish to Open VSX
+# Publishes the .vsix of the latest release to Open VSX (namespace arvtekearn, verified).
+# Never while the repository is private. Runs by hand, on a change to this file, and hourly: it skips quietly while the OVSX_PAT secret or a release is
+# missing, or when that version is already on Open VSX. So it publishes by itself as soon as OVSX_PAT is added.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ovsx.yml']
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check token, release and Open VSX
+        id: t
+        run: |
+          # schedule events carry no repository payload: ask the API
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != "false" ]; then echo "private repository: skipping"; exit 0; fi
+          if [ -z "$OVSX_PAT" ]; then echo "OVSX_PAT missing: skipping"; exit 0; fi
+          if ! gh release view --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "no release: skipping"; exit 0; fi
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.vsix' --output ext.vsix
+          meta=$(unzip -p ext.vsix extension/package.json)
+          name=$(echo "$meta" | jq -r .name); ver=$(echo "$meta" | jq -r .version); pub=$(echo "$meta" | jq -r .publisher)
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://open-vsx.org/api/$pub/$name/$ver")
+          if [ "$code" = "200" ]; then echo "$pub.$name $ver already on Open VSX: skipping"; exit 0; fi
+          echo "publishing $pub.$name $ver (Open VSX said $code)"; echo ok=true >> "$GITHUB_OUTPUT"
+      - name: Create namespace (ok if it exists)
+        if: steps.t.outputs.ok == 'true'
+        run: npx --yes ovsx create-namespace arvtekearn -p "$OVSX_PAT" || true
+      - name: Publish
+        if: steps.t.outputs.ok == 'true'
+        run: npx --yes ovsx publish ext.vsix -p "$OVSX_PAT"

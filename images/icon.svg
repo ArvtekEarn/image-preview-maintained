@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" rx="36" fill="#1E3A5A"/>
+<rect x="30" y="40" width="30" height="176" rx="6" fill="#16304A"/>
+<g fill="#8CC4FF" opacity="0.55"><rect x="38" y="58" width="14" height="10"/><rect x="38" y="98" width="14" height="10"/><rect x="38" y="138" width="14" height="10"/><rect x="38" y="178" width="14" height="10"/></g>
+<rect x="78" y="58" width="150" height="10" rx="5" fill="#8CC4FF" opacity="0.55"/>
+<rect x="78" y="178" width="120" height="10" rx="5" fill="#8CC4FF" opacity="0.55"/>
+<rect x="74" y="86" width="150" height="76" rx="8" fill="#F5F7FA"/>
+<circle cx="102" cy="108" r="10" fill="#F5C542"/>
+<path d="M82 154 L120 118 L146 140 L168 122 L216 154 Z" fill="#6FCF97"/>
+<path d="M60 123 L74 112 L74 134 Z" fill="#F5F7FA"/>
+<text x="128" y="236" fill="#F5C542" font-family="DejaVu Sans Mono, monospace" font-size="20" text-anchor="middle">maintained</text>
+</svg>

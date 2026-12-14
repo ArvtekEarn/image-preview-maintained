@@ -1,0 +1,151 @@
+{
+  "name": "image-preview-maintained",
+  "displayName": "Image Preview (Maintained)",
+  "description": "Image preview in the gutter and on hover. Maintained fork of Image Preview: no background server process (no more 100% CPU), works over SSH/WSL/Codespaces, file names with spaces and +, Open Image link.",
+  "version": "1.0.0",
+  "publisher": "arvtekearn",
+  "author": "ArvtekEarn",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "engines": {
+    "vscode": "^1.88.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "image",
+    "preview",
+    "gutter",
+    "hover",
+    "svg",
+    "png",
+    "maintained",
+    "image preview"
+  ],
+  "bugs": {
+    "url": "https://github.com/ArvtekEarn/image-preview-maintained/issues"
+  },
+  "homepage": "https://github.com/ArvtekEarn/image-preview-maintained#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ArvtekEarn/image-preview-maintained"
+  },
+  "sponsor": {
+    "url": "https://github.com/sponsors/ArvtekEarn"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Images are found on disk; in virtual workspaces only data: URIs and http(s) images are previewed."
+    }
+  },
+  "contributes": {
+    "configuration": {
+      "type": "object",
+      "title": "Image Preview (Maintained)",
+      "properties": {
+        "gutterpreview.sourceFolder": {
+          "default": "src",
+          "scope": "resource",
+          "description": "Additional folder to consider when resolving relative urls",
+          "type": [
+            "string",
+            "array"
+          ]
+        },
+        "gutterpreview.sourceFolders": {
+          "default": [
+            "static",
+            "public"
+          ],
+          "scope": "resource",
+          "description": "Additional folders to consider when resolving relative urls",
+          "type": "array"
+        },
+        "gutterpreview.imagePreviewMaxHeight": {
+          "default": 100,
+          "scope": "resource",
+          "description": "The maximum height of the image preview",
+          "type": "number"
+        },
+        "gutterpreview.imagePreviewMaxWidth": {
+          "default": -1,
+          "scope": "resource",
+          "description": "The maximum width of the image preview, if configured to > 0, it is used instead of the max height setting",
+          "type": "number"
+        },
+        "gutterpreview.showImagePreviewOnGutter": {
+          "default": true,
+          "scope": "resource",
+          "description": "A flag which indicates whether the image preview should be shown on the gutter",
+          "type": "boolean"
+        },
+        "gutterpreview.showUnderline": {
+          "default": true,
+          "scope": "resource",
+          "description": "A flag which indicates whether to underline recognized URLs",
+          "type": "boolean"
+        },
+        "gutterpreview.paths": {
+          "default": {},
+          "scope": "resource",
+          "description": "Specify path mapping to be computed relative to project root.",
+          "type": "object"
+        },
+        "gutterpreview.currentColorForSVG": {
+          "default": "white",
+          "scope": "resource",
+          "description": "The default color to be used in svg previews",
+          "type": "string"
+        },
+        "gutterpreview.enableReferenceLookup": {
+          "default": false,
+          "scope": "resource",
+          "description": "A flag which indicates whether resources should be resolved from references",
+          "type": "boolean"
+        },
+        "gutterpreview.urlDetectionPatterns": {
+          "default": [],
+          "scope": "resource",
+          "markdownDescription": "Sometimes image URLs without extensions (such as `https://example.com/pic/640?fmt=jpeg`) are not detected. You can now specify regular expressions to detect these URLs. configured values (such as `/^http(s)*://example.com/pic/i`) will be parsed using [regex-parser](https://github.com/IonicaBizau/regex-parser.js) and ignored if they are illegal regular expression strings.",
+          "type": "array"
+        },
+        "gutterpreview.links": {
+          "default": true,
+          "scope": "resource",
+          "type": "boolean",
+          "description": "Ctrl+click (Cmd+click) on a local image path opens the image. Not used in Markdown, CSS, SCSS, Less and HTML, where VS Code already links paths."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --minify --platform=node --target=node18 --format=cjs --external:vscode --outfile=dist/extension.js",
+    "build:test": "esbuild src/scan.ts src/images.ts --bundle --platform=node --target=node18 --format=cjs --external:vscode --outdir=out-test",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "npm run build:test && node --test test/",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-yarn -o image-preview-maintained.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/vscode": "^1.88.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "filesize": "^10.1.6",
+    "image-size": "^1.2.1",
+    "json5": "^2.2.3",
+    "regex-parser": "^2.3.2",
+    "strip-bom": "^5.0.0",
+    "typescript": "^5.9.3"
+  }
+}

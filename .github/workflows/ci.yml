@@ -1,0 +1,49 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      # nothing is published while the repository is private
+      IS_PUBLIC: ${{ github.event.repository.private == false }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # scanner (spaces, +, %20, aliases, imagesdir), image store (data URIs, download timeout and size cap), settings
+      - run: npm test
+      - run: npx vsce package --no-yarn -o image-preview-maintained.vsix
+      # real VS Code (web server build = remote extension host, latest stable) + Chromium: gutter, hover, spaces/+, remote image, no server process, links
+      - name: VS Code e2e
+        run: |
+          curl -sL -o server.tgz https://update.code.visualstudio.com/latest/server-linux-x64-web/stable
+          mkdir -p /tmp/vsserver && tar xzf server.tgz -C /tmp/vsserver
+          pip install playwright && python -m playwright install --with-deps chromium
+          python e2e/web.py --vsix image-preview-maintained.vsix --server /tmp/vsserver/vscode-server-linux-x64-web --port 8148
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: image-preview-maintained.vsix
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/v') && env.IS_PUBLIC == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" image-preview-maintained.vsix --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md"
+      - name: Publish to Open VSX
+        if: startsWith(github.ref, 'refs/tags/v') && env.OVSX_PAT != '' && env.IS_PUBLIC == 'true'
+        run: npx --yes ovsx publish image-preview-maintained.vsix -p "$OVSX_PAT"
+      - name: Publish to VS Code Marketplace
+        if: startsWith(github.ref, 'refs/tags/v') && env.VSCE_PAT != '' && env.IS_PUBLIC == 'true'
+        run: npx vsce publish --packagePath image-preview-maintained.vsix -p "$VSCE_PAT"
