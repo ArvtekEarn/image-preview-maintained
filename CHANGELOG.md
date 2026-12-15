@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (2026-12-15)
+
+- The Sponsor link (VS Code Extensions view, Marketplace, Open VSX) and the README point to a pay-what-you-want support page: https://arvtek.gumroad.com/l/support. It replaces the GitHub Sponsors link, which led nowhere. No code change.
+
 ## 1.0.0 (Image Preview (Maintained), first release)
 
 Maintained fork of [Image preview](https://github.com/kisstkondoros/gutter-preview) 0.32.2 (kisstkondoros, last

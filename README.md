@@ -52,6 +52,6 @@ Formats: svg, png, jpg/jpeg/jfif, gif, bmp, ico, webp, avif, and `data:image/...
 ## Support
 
 Free and open source (MIT). Bugs and requests: [issues](https://github.com/ArvtekEarn/image-preview-maintained/issues).
-If it saves you time, [sponsor the maintenance](https://github.com/sponsors/ArvtekEarn).
+If it saves you time, you can [chip in what you like](https://arvtek.gumroad.com/l/support) (pay what you want): it pays for the fixes and for testing each new VS Code release.
 
 Not affiliated with the original author. Credit for Image preview goes to Tamás Kiss and its contributors.
