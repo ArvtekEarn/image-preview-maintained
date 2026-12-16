@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 (16 December 2026)
+
+- Removed the Sponsor link (it pointed to a GitHub Sponsors page that does not exist).
+
 ## 1.0.0 (Image Preview (Maintained), first release)
 
 Maintained fork of [Image preview](https://github.com/kisstkondoros/gutter-preview) 0.32.2 (kisstkondoros, last
