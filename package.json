@@ -2,7 +2,7 @@
   "name": "image-preview-maintained",
   "displayName": "Image Preview (Maintained)",
   "description": "Image preview in the gutter and on hover. Maintained fork of Image Preview: no background server process (no more 100% CPU), works over SSH/WSL/Codespaces, file names with spaces and +, Open Image link.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "arvtekearn",
   "author": "ArvtekEarn",
   "license": "MIT",
