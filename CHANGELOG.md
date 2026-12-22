@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2 (22 December 2026)
+- Store listing: clearer name, description and keywords, so the extension is easier to find. No code change.
+
 ## 1.0.1 (16 December 2026)
 
 - Removed the Sponsor link (it pointed to a GitHub Sponsors page that does not exist).

@@ -1,8 +1,8 @@
 {
   "name": "image-preview-maintained",
-  "displayName": "Image Preview (Maintained)",
-  "description": "Image preview in the gutter and on hover. Maintained fork of Image Preview: no background server process (no more 100% CPU), works over SSH/WSL/Codespaces, file names with spaces and +, Open Image link.",
-  "version": "1.0.1",
+  "displayName": "Image Preview (Maintained) - Gutter and Hover, SVG, PNG",
+  "description": "Image preview in the gutter and on hover: preview SVG, PNG, JPG, GIF, WebP and AVIF images from the line that references them. Maintained fork of Image Preview: no background server process, works over SSH, WSL and Codespaces, file names with spaces and +, Open Image link.",
+  "version": "1.0.2",
   "publisher": "arvtekearn",
   "author": "ArvtekEarn",
   "license": "MIT",
@@ -14,16 +14,7 @@
     "Visualization",
     "Other"
   ],
-  "keywords": [
-    "image",
-    "preview",
-    "gutter",
-    "hover",
-    "svg",
-    "png",
-    "maintained",
-    "image preview"
-  ],
+  "keywords": ["image preview", "preview image", "gutter preview", "image gutter", "image hover", "svg preview", "image", "preview", "gutter", "hover", "svg", "png", "maintained"],
   "bugs": {
     "url": "https://github.com/ArvtekEarn/image-preview-maintained/issues"
   },
